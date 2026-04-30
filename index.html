@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Threads Content Generator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- ── HEADER ── -->
+      <div class="header">
+        <div class="header-eyebrow">Threads Content Studio</div>
+        <h1>Generate konten<br /><span>dari topik hangat</span></h1>
+        <p class="header-sub">
+          Masukkan topik viral hari ini, pilih format & tone, biarkan AI ubah
+          jadi ide konten humor siap posting.
+        </p>
+      </div>
+
+      <!-- ── API KEY ── -->
+      <div class="api-section">
+        <div class="api-label">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M8 1a4 4 0 0 0-4 4v1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V5a4 4 0 0 0-4-4zm-2 5V5a2 2 0 1 1 4 0v1H6z"
+              fill="currentColor"
+            />
+          </svg>
+          Groq API Key
+        </div>
+        <div class="api-row">
+          <input
+            type="password"
+            id="apiKey"
+            class="api-input"
+            placeholder="gsk_..."
+            autocomplete="off"
+          />
+          <button class="api-save-btn" onclick="saveKey()">Simpan</button>
+        </div>
+        <p id="apiStatus" class="api-status"></p>
+        <p class="api-hint">
+          Dapatkan API key gratis di
+          <a href="https://console.groq.com/keys" target="_blank"
+            >console.groq.com</a
+          >
+          — gratis, tanpa kartu kredit. Key tersimpan di browser kamu, tidak
+          dikirim ke mana pun.
+        </p>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- ── TOPICS ── -->
+      <div class="section-title">Topik hangat hari ini</div>
+      <div class="topic-row">
+        <input
+          type="text"
+          id="topicInput"
+          class="topic-input"
+          placeholder="Tulis topik hangat, tekan Enter atau klik tambah..."
+          onkeydown="if (event.key === 'Enter') addTopic();"
+        />
+        <button class="add-btn" onclick="addTopic()">+ Tambah</button>
+      </div>
+
+      <div class="quick-wrap" id="quickWrap">
+        <span class="quick-label">Contoh:</span>
+      </div>
+
+      <div class="topic-tags" id="topicTags">
+        <span class="tag-placeholder"
+          >Topik yang kamu tambahkan muncul di sini...</span
+        >
+      </div>
+
+      <!-- ── OPTIONS ── -->
+      <div class="options-grid">
+        <div class="opt-group">
+          <label>Format konten</label>
+          <select id="format">
+            <option value="auto">Auto (AI pilih)</option>
+            <option value="hot_take">Hot take</option>
+            <option value="relatable">Relatable moment</option>
+            <option value="satir">Satir sosial</option>
+            <option value="storytime">Storytime lucu</option>
+            <option value="poll">Pertanyaan / poll</option>
+            <option value="roast">Self-roast</option>
+            <optgroup label="── Affiliate & Marketing ──">
+              <option value="review">Review Produk</option>
+              <option value="before_after">Before & After</option>
+              <option value="problem_solution">Problem → Solusi</option>
+              <option value="testimoni">Testimoni Style</option>
+              <option value="listicle_tips">List Tips + Produk</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="opt-group">
+          <label>Tone humor</label>
+          <select id="tone">
+            <option value="receh">Receh & absurd</option>
+            <option value="satir">Satir halus</option>
+            <option value="sarkastik">Sarkastik</option>
+            <option value="relatable">Relatable banget</option>
+            <option value="dagelan">Dagelan jadul</option>
+            <optgroup label="── Marketing ──">
+              <option value="persuasif">Persuasif & Soft Sell</option>
+              <option value="edukatif">Edukatif + CTA</option>
+              <option value="urgensi">Urgensi & FOMO</option>
+              <option value="storytelling_produk">Storytelling → Produk</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="opt-group">
+          <label>Jumlah ide</label>
+          <select id="count">
+            <option value="3">3 ide</option>
+            <option value="5">5 ide</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── GENERATE BUTTON ── -->
+      <button class="gen-btn" id="genBtn" onclick="generate()">
+        <span class="btn-text">Generate ide konten</span>
+        <span class="btn-loading"
+          ><span class="spinner"></span> Sedang diproses...</span
+        >
+      </button>
+
+      <!-- ── RESULTS ── -->
+      <div id="resultsWrap">
+        <div class="state-box">
+          <div class="state-icon">✦</div>
+          <p>Tambah topik hangat di atas,<br />lalu tekan generate.</p>
+        </div>
+      </div>
+
+      <!-- ── SAVED ── -->
+      <div class="saved-section" id="savedSection">
+        <div class="section-title">Ide tersimpan</div>
+        <div class="saved-chips" id="savedChips"></div>
+      </div>
+    </div>
+
+    <!-- ── MODAL ── -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+      <div class="modal" id="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="modalTitle"></div>
+          <button class="modal-close" onclick="closeModalDirect()">×</button>
+        </div>
+        <div id="modalBody">
+          <div class="modal-loading">Generating full post...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
